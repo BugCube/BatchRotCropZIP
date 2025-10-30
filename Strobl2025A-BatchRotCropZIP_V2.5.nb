@@ -1,0 +1,1603 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 10.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[     74334,       1595]
+NotebookOptionsPosition[     72766,       1563]
+NotebookOutlinePosition[     73167,       1579]
+CellTagsIndexPosition[     73124,       1576]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["BatchStackRotCropZIP_V2.5", "Title",
+ CellChangeTimes->{{3.9708006391878757`*^9, 
+  3.9708006568232584`*^9}},ExpressionUUID->"c26310d9-d0da-4982-8dc6-\
+1c0d01c78d93"],
+
+Cell["\<\
+GUI-based Mathematica program to batch rotate, crop and zip TIFF image stacks\
+\>", "Subtitle",
+ CellChangeTimes->{{3.970800580051296*^9, 
+  3.970800626741908*^9}},ExpressionUUID->"ed509a8f-b59c-405e-a2b2-\
+996871e69f97"],
+
+Cell[TextData[{
+ StyleBox["Frederic Strobl & Alexander Schmitz\n",
+  FontWeight->"Bold"],
+ "Physical Biology / Physikalische Biologie (IZN, FB 15)\nBuchmann Institute \
+for Molecular Life Sciences (BMLS)\nCluster of Excellence Frankfurt - \
+Macromolecular Complexes (CEF - MC)\nGoethe-Universit\[ADoubleDot]t - \
+Frankfurt am Main (Campus Riedberg)\nMax-von-Laue-Stra\[SZ]e 15 - D-60438 \
+Frankfurt am Main - Germany\n"
+}], "Subsubtitle",
+ CellChangeTimes->{{3.6330700922212753`*^9, 3.633070143373019*^9}, {
+  3.970800548515741*^9, 3.970800572445427*^9}, {3.9708006726960926`*^9, 
+  3.9708006807779164`*^9}},ExpressionUUID->"09295408-22e8-4bc5-b3ab-\
+7cfc99eee6dc"],
+
+Cell[BoxData["While"], "Input",
+ CellChangeTimes->{{3.672460194937113*^9, 
+  3.6724602007151127`*^9}},ExpressionUUID->"8c6bf45c-532e-4f11-8452-\
+2dc373dba226"],
+
+Cell["\<\
+Click the \[OpenCurlyDoubleQuote]RUN\[CloseCurlyDoubleQuote] button and \
+choose the directory where your data is located.\
+\>", "Item",ExpressionUUID->"0d0760ee-7d32-4983-ada0-aa85f012ed9f"],
+
+Cell["\<\
+The program will create a subfolder \[OpenCurlyDoubleQuote]ZIPCompressedTIFF\
+\[CloseCurlyDoubleQuote] where all compressed data is stored.\
+\>", "Item",ExpressionUUID->"c073ffba-5fa3-477b-bff5-00a2ee4ffd23"],
+
+Cell["\<\
+The first file in the specified directory will be imported and displayed.\
+\>", "Item",ExpressionUUID->"d8d38910-bdd5-40cd-b376-06cba852f424"],
+
+Cell["Settings for rotation, reflection and cropping can be made.", "Item",
+ CellChangeTimes->{{3.662117602956712*^9, 
+  3.6621176066847115`*^9}},ExpressionUUID->"33e1b332-de9e-45a4-ab5d-\
+c29c9e0e3341"],
+
+Cell["\<\
+All .tif files in the specified input directory will be imported, rotated, \
+cropped, reflected, compressed with ZIP and exported to the folder \
+\[OpenCurlyDoubleQuote]ZIPCompressedTIFF\[CloseCurlyDoubleQuote].\
+\>", "Item",
+ CellChangeTimes->{{3.6621175865097117`*^9, 
+  3.662117599245712*^9}},ExpressionUUID->"607a2218-c397-4376-9b3a-\
+89c8b32857b7"],
+
+Cell["All files will have exactly the same file name as before.", "Item",ExpressionUUID->"eb05a67b-e8cb-40c7-b44d-2cb290d48538"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+If you close the notebook, do not save it (print commands will otherwise be \
+kept in the notebook).\
+\>", "Item",ExpressionUUID->"3bf5a67d-0b23-4512-9210-619057f811b2"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"DynamicModule", "[", "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"settings", "=", 
+      RowBox[{"{", 
+       RowBox[{
+       "0", ",", "0", ",", "0", ",", "0", ",", "0", ",", "0", ",", "0"}], 
+       "}"}]}], ",", "inputDirectory", ",", "outputDirectory", ",", "files", 
+     ",", "testData"}], "}"}], ",", "\[IndentingNewLine]", 
+   RowBox[{"Button", "[", 
+    RowBox[{"\"\<RUN\>\"", ",", "\[IndentingNewLine]", 
+     RowBox[{
+      RowBox[{"inputDirectory", "=", 
+       RowBox[{"SystemDialogInput", "[", 
+        RowBox[{"\"\<Directory\>\"", ",", "\"\<\>\""}], "]"}]}], ";", 
+      "\[IndentingNewLine]", "\[IndentingNewLine]", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"DirectoryQ", "[", 
+         RowBox[{"ToString", "@", "inputDirectory"}], "]"}], ",", 
+        "\[IndentingNewLine]", 
+        RowBox[{
+         RowBox[{"outputDirectory", "=", 
+          RowBox[{"FileNameJoin", "[", 
+           RowBox[{"{", 
+            RowBox[{"inputDirectory", ",", "\"\<ZIPCompressedTIFF\>\""}], 
+            "}"}], "]"}]}], ";", "\[IndentingNewLine]", 
+         RowBox[{"Quiet", "[", 
+          RowBox[{"CreateDirectory", "[", "outputDirectory", "]"}], "]"}], 
+         ";", "\[IndentingNewLine]", 
+         RowBox[{"Print", "[", 
+          RowBox[{"\"\<output directory \>\"", ",", "outputDirectory"}], 
+          "]"}], ";", "\[IndentingNewLine]", 
+         RowBox[{"files", "=", 
+          RowBox[{"FileNames", "[", 
+           RowBox[{"\"\<*.tif\>\"", ",", 
+            RowBox[{"{", "inputDirectory", "}"}]}], "]"}]}], ";", 
+         "\[IndentingNewLine]", 
+         RowBox[{"testData", "=", 
+          RowBox[{"Flatten", "@", 
+           RowBox[{"List", "@", 
+            RowBox[{"Import", "[", 
+             RowBox[{"First", "@", "files"}], "]"}]}]}]}], ";", 
+         "\[IndentingNewLine]", "\[IndentingNewLine]", 
+         RowBox[{"settings", "=", 
+          RowBox[{"adjustRotationCropping", "[", 
+           RowBox[{"testData", ",", 
+            RowBox[{"{", 
+             RowBox[{
+             "0", ",", "0", ",", "0", ",", "0", ",", "0", ",", "0", ",", 
+              "0"}], "}"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+         "\[IndentingNewLine]", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"settings", "=!=", "$Canceled"}], ",", 
+           "\[IndentingNewLine]", "\[IndentingNewLine]", 
+           RowBox[{
+            RowBox[{"Print", "[", 
+             RowBox[{"\"\<settings for rotation and cropping \>\"", ",", 
+              RowBox[{"Grid", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                   "\"\<Rot\>\"", ",", "\"\<Ref\>\"", ",", "\"\<MinX\>\"", 
+                    ",", "\"\<MaxX\>\"", ",", "\"\<MinY\>\"", ",", 
+                    "\"\<MaxY\>\"", ",", "\"\<MinZ\>\"", ",", 
+                    "\"\<MaxZ\>\""}], "}"}], ",", "settings"}], "}"}], ",", 
+                RowBox[{"Frame", "\[Rule]", "All"}]}], "]"}]}], "]"}], ";", 
+            "\[IndentingNewLine]", "\[IndentingNewLine]", 
+            RowBox[{"If", "[", "\[IndentingNewLine]", 
+             RowBox[{
+              RowBox[{"ChoiceDialog", "[", 
+               RowBox[{"Column", "[", 
+                RowBox[{"{", 
+                 RowBox[{"\"\<Use settings for processing?\>\"", ",", 
+                  RowBox[{"Grid", "[", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    "\"\<Rot\>\"", ",", "\"\<Ref\>\"", ",", "\"\<MinX\>\"", 
+                    ",", "\"\<MaxX\>\"", ",", "\"\<MinY\>\"", ",", 
+                    "\"\<MaxY\>\"", ",", "\"\<MinZ\>\"", ",", 
+                    "\"\<MaxZ\>\""}], "}"}], ",", "settings"}], "}"}], ",", 
+                    RowBox[{"Frame", "\[Rule]", "All"}]}], "]"}]}], "}"}], 
+                "]"}], "]"}], ",", "\[IndentingNewLine]", 
+              "\[IndentingNewLine]", 
+              RowBox[{
+               RowBox[{"Print", "[", 
+                RowBox[{
+                "\"\<start processing...\>\"", ",", "inputDirectory"}], "]"}],
+                ";", "\[IndentingNewLine]", 
+               RowBox[{"Print", "[", "files", "]"}], ";", 
+               "\[IndentingNewLine]", "\[IndentingNewLine]", 
+               RowBox[{"DistributeDefinitions", "[", 
+                RowBox[{
+                "files", ",", "outputDirectory", ",", "settings", ",", 
+                 "inputDirectory", ",", "ippRotateCropData"}], "]"}], ";", 
+               "\[IndentingNewLine]", 
+               RowBox[{"SetSharedVariable", "[", 
+                RowBox[{
+                "outputDirectory", ",", "settings", ",", "inputDirectory", 
+                 ",", "files"}], "]"}], ";", "\[IndentingNewLine]", 
+               RowBox[{"ParallelMap", "[", "\[IndentingNewLine]", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"Export", "[", 
+                    RowBox[{
+                    RowBox[{"FileNameJoin", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"outputDirectory", ",", 
+                    RowBox[{
+                    RowBox[{"FileBaseName", "[", "#", "]"}], "<>", 
+                    "\"\<.TIF\>\""}]}], "}"}], "]"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"Block", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"data", "=", "$Failed"}], "}"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"data", "=", 
+                    RowBox[{"Import", "[", "#", "]"}]}], ";", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"While", "[", 
+                    RowBox[{
+                    RowBox[{"data", "===", "$Failed"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"Pause", "[", "1", "]"}], ";", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"data", "=", 
+                    RowBox[{"Import", "[", "#", "]"}]}], ";"}]}], 
+                    "\[IndentingNewLine]", "]"}], ";", "\[IndentingNewLine]", 
+                    RowBox[{"ippRotateCropData", "[", 
+                    RowBox[{
+                    RowBox[{"Flatten", "@", 
+                    RowBox[{"List", "@", "data"}]}], ",", "settings"}], 
+                    "]"}]}]}], "\[IndentingNewLine]", " ", "]"}], ",", 
+                    RowBox[{"\"\<ImageEncoding\>\"", "->", "\"\<ZIP\>\""}]}], 
+                    "]"}], ")"}], "&"}], ",", "\[IndentingNewLine]", 
+                 "files"}], "\[IndentingNewLine]", "]"}], ";", 
+               "\[IndentingNewLine]", 
+               RowBox[{"Print", "[", "\"\<processing done.\>\"", "]"}], 
+               ";"}]}], "\[IndentingNewLine]", "]"}]}]}], 
+          "\[IndentingNewLine]", "]"}]}]}], "\[IndentingNewLine]", "]"}]}], 
+     ",", 
+     RowBox[{"ImageSize", "\[Rule]", "200"}], ",", 
+     RowBox[{"Method", "->", "\"\<Queued\>\""}]}], "\[IndentingNewLine]", 
+    "]"}], ",", "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"Initialization", "\[RuleDelayed]", 
+    RowBox[{"(", "\[IndentingNewLine]", "\[IndentingNewLine]", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"restrictLocation", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"p1_", ",", "q1_"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"p_", ",", "q_"}], "}"}]}], "]"}], ":=", 
+       RowBox[{"Block", "[", "\[IndentingNewLine]", 
+        RowBox[{
+         RowBox[{"{", "}"}], ",", "\[IndentingNewLine]", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Min", "[", 
+              RowBox[{
+               RowBox[{"q", "[", 
+                RowBox[{"[", "1", "]"}], "]"}], ",", 
+               RowBox[{"p1", "[", 
+                RowBox[{"[", "1", "]"}], "]"}]}], "]"}], ",", 
+             RowBox[{"Min", "[", 
+              RowBox[{
+               RowBox[{"q", "[", 
+                RowBox[{"[", "2", "]"}], "]"}], ",", 
+               RowBox[{"p1", "[", 
+                RowBox[{"[", "2", "]"}], "]"}]}], "]"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Max", "[", 
+              RowBox[{
+               RowBox[{"p", "[", 
+                RowBox[{"[", "1", "]"}], "]"}], ",", 
+               RowBox[{"q1", "[", 
+                RowBox[{"[", "1", "]"}], "]"}]}], "]"}], ",", 
+             RowBox[{"Max", "[", 
+              RowBox[{
+               RowBox[{"p", "[", 
+                RowBox[{"[", "2", "]"}], "]"}], ",", 
+               RowBox[{"q1", "[", 
+                RowBox[{"[", "2", "]"}], "]"}]}], "]"}]}], "}"}]}], "}"}]}], 
+        "\[IndentingNewLine]", "]"}]}], ";", "\[IndentingNewLine]", 
+      "\[IndentingNewLine]", 
+      RowBox[{
+       RowBox[{"ippRotateCropData", "[", 
+        RowBox[{"data_List", ",", "preset_List"}], "]"}], ":=", 
+       RowBox[{"Block", "[", "\[IndentingNewLine]", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+          "rotation", ",", "reflect", ",", "xMin", ",", "xMax", ",", "yMin", 
+           ",", "yMax", ",", "zMin", ",", "zMax"}], "}"}], ",", 
+         "\[IndentingNewLine]", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"xMax", ",", "yMax"}], "}"}], "=", 
+           RowBox[{"ImageDimensions", "@", 
+            RowBox[{"First", "@", "data"}]}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"zMin", ",", "zMax"}], "}"}], "=", 
+           RowBox[{"{", 
+            RowBox[{"1", ",", 
+             RowBox[{"Length", "@", "data"}]}], "}"}]}], ";", 
+          "\[IndentingNewLine]", 
+          RowBox[{"rotation", "=", 
+           RowBox[{"preset", "[", 
+            RowBox[{"[", "1", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{"reflect", "=", 
+           RowBox[{"preset", "[", 
+            RowBox[{"[", "2", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{"xMin", "=", 
+           RowBox[{"preset", "[", 
+            RowBox[{"[", "3", "]"}], "]"}]}], ";", 
+          RowBox[{"xMax", "=", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"preset", "[", 
+               RowBox[{"[", "4", "]"}], "]"}], "\[Equal]", "0"}], ",", "xMax",
+              ",", 
+             RowBox[{"preset", "[", 
+              RowBox[{"[", "4", "]"}], "]"}]}], "]"}]}], ";", 
+          "\[IndentingNewLine]", 
+          RowBox[{"yMin", "=", 
+           RowBox[{"preset", "[", 
+            RowBox[{"[", "5", "]"}], "]"}]}], ";", 
+          RowBox[{"yMax", "=", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"preset", "[", 
+               RowBox[{"[", "6", "]"}], "]"}], "\[Equal]", "0"}], ",", "yMax",
+              ",", 
+             RowBox[{"preset", "[", 
+              RowBox[{"[", "6", "]"}], "]"}]}], "]"}]}], ";", 
+          "\[IndentingNewLine]", 
+          RowBox[{"zMin", "=", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"preset", "[", 
+               RowBox[{"[", "7", "]"}], "]"}], "\[Equal]", "0"}], ",", "zMin",
+              ",", 
+             RowBox[{"preset", "[", 
+              RowBox[{"[", "7", "]"}], "]"}]}], "]"}]}], ";", 
+          RowBox[{"zMax", "=", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"preset", "[", 
+               RowBox[{"[", "8", "]"}], "]"}], "\[Equal]", "0"}], ",", "zMax",
+              ",", 
+             RowBox[{"preset", "[", 
+              RowBox[{"[", "8", "]"}], "]"}]}], "]"}]}], ";", 
+          "\[IndentingNewLine]", "\[IndentingNewLine]", 
+          RowBox[{"Map", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+             "ImageTrim", "[", "\[IndentingNewLine]", "\[IndentingNewLine]", 
+              RowBox[{
+               RowBox[{"ImageRotate", "[", "\[IndentingNewLine]", 
+                RowBox[{
+                 RowBox[{"If", "[", 
+                  RowBox[{"reflect", ",", 
+                   RowBox[{"ImageReflect", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"Top", "\[Rule]", "Bottom"}]}], "]"}], ",", "#"}],
+                   "]"}], ",", "\[IndentingNewLine]", 
+                 RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                 RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                "]"}], ",", "\[IndentingNewLine]", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"xMin", ",", "yMin"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"xMax", ",", "yMax"}], "}"}]}], "}"}]}], "]"}], 
+             "&"}], ",", 
+            RowBox[{"data", "[", 
+             RowBox[{"[", 
+              RowBox[{"zMin", ";;", "zMax"}], "]"}], "]"}]}], "]"}]}]}], 
+        "\[IndentingNewLine]", "]"}]}], ";", "\[IndentingNewLine]", 
+      "\[IndentingNewLine]", 
+      RowBox[{
+       RowBox[{"adjustRotationCropping", "[", 
+        RowBox[{"stack_List", ",", "preset_List"}], "]"}], ":=", 
+       RowBox[{"Block", "[", "\[IndentingNewLine]", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"img", "=", "stack"}], "}"}], ",", "\[IndentingNewLine]", 
+         "\[IndentingNewLine]", 
+         RowBox[{"DialogInput", "[", "\[IndentingNewLine]", 
+          RowBox[{
+           RowBox[{"DynamicModule", "[", "\[IndentingNewLine]", 
+            RowBox[{
+             RowBox[{"{", "\[IndentingNewLine]", 
+              RowBox[{
+               RowBox[{"cur", "=", 
+                RowBox[{"Ceiling", "[", 
+                 RowBox[{
+                  RowBox[{"Length", "@", "img"}], "/", "2"}], "]"}]}], ",", 
+               "\[IndentingNewLine]", 
+               RowBox[{"rotation", "=", "0"}], ",", 
+               RowBox[{"xMinCur", "=", "1"}], ",", 
+               RowBox[{"xMaxCur", "=", "1"}], ",", 
+               RowBox[{"yMinCur", "=", "1"}], ",", 
+               RowBox[{"yMaxCur", "=", "1"}], ",", 
+               RowBox[{"zMinCur", "=", "1"}], ",", 
+               RowBox[{"zMaxCur", "=", "1"}], ",", "\[IndentingNewLine]", 
+               "xMin", ",", "yMin", ",", "xMax", ",", "yMax", ",", "zMin", 
+               ",", "zMax", ",", "\[IndentingNewLine]", 
+               RowBox[{"mp", "=", 
+                RowBox[{"{", 
+                 RowBox[{"1", ",", "1"}], "}"}]}], ",", "dimX", ",", "dimY", 
+               ",", "dx", ",", " ", "dy", ",", "trimImage", ",", "magImage", 
+               ",", "trimX", ",", "trimY", ",", "\[IndentingNewLine]", 
+               RowBox[{"autoAdjust", "=", "True"}], ",", 
+               RowBox[{"amount", "=", "0.99"}], ",", "zoom", ",", "curImage", 
+               ",", 
+               RowBox[{"reflect", "=", "False"}]}], "\[IndentingNewLine]", 
+              "}"}], ",", "\[IndentingNewLine]", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"xMaxCur", ",", "yMaxCur"}], "}"}], "=", 
+               RowBox[{"ImageDimensions", "@", 
+                RowBox[{"ImageRotate", "[", 
+                 RowBox[{
+                  RowBox[{"First", "@", "img"}], ",", 
+                  RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                  RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                 "]"}]}]}], ";", "\[IndentingNewLine]", 
+              RowBox[{"zMaxCur", "=", 
+               RowBox[{"Length", "@", "img"}]}], ";", "\[IndentingNewLine]", 
+              "\[IndentingNewLine]", 
+              RowBox[{"If", "[", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"Length", "@", "preset"}], "\[Equal]", "8"}], ",", 
+                "\[IndentingNewLine]", 
+                RowBox[{
+                 RowBox[{"rotation", "=", 
+                  RowBox[{"preset", "[", 
+                   RowBox[{"[", "1", "]"}], "]"}]}], ";", 
+                 "\[IndentingNewLine]", 
+                 RowBox[{"reflect", "=", 
+                  RowBox[{"preset", "[", 
+                   RowBox[{"[", "2", "]"}], "]"}]}], ";", 
+                 "\[IndentingNewLine]", 
+                 RowBox[{"xMinCur", "=", 
+                  RowBox[{"If", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+                    "xMinCur", ",", 
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "3", "]"}], "]"}]}], "]"}]}], ";", 
+                 RowBox[{"xMaxCur", "=", 
+                  RowBox[{"If", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "4", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+                    "xMaxCur", ",", 
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "4", "]"}], "]"}]}], "]"}]}], ";", 
+                 "\[IndentingNewLine]", 
+                 RowBox[{"yMinCur", "=", 
+                  RowBox[{"If", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "5", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+                    "yMinCur", ",", 
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "5", "]"}], "]"}]}], "]"}]}], ";", 
+                 RowBox[{"yMaxCur", "=", 
+                  RowBox[{"If", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "6", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+                    "yMaxCur", ",", 
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "6", "]"}], "]"}]}], "]"}]}], ";", 
+                 "\[IndentingNewLine]", 
+                 RowBox[{"zMinCur", "=", 
+                  RowBox[{"If", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "7", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+                    "zMinCur", ",", 
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "7", "]"}], "]"}]}], "]"}]}], ";", 
+                 RowBox[{"zMaxCur", "=", 
+                  RowBox[{"If", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "8", "]"}], "]"}], "\[Equal]", "0"}], ",", 
+                    "zMaxCur", ",", 
+                    RowBox[{"preset", "[", 
+                    RowBox[{"[", "8", "]"}], "]"}]}], "]"}]}], ";"}], ",", 
+                "\[IndentingNewLine]", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "yMinCur"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMaxCur", ",", "yMaxCur"}], "}"}]}], "}"}], "=", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"1", ",", "1"}], "}"}], ",", 
+                    RowBox[{"ImageDimensions", "@", 
+                    RowBox[{"ImageRotate", "[", 
+                    RowBox[{
+                    RowBox[{"First", "@", "img"}], ",", 
+                    RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                    RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                    "]"}]}]}], "}"}]}], ";", "\[IndentingNewLine]", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{"zMinCur", ",", "zMaxCur"}], "}"}], "=", 
+                  RowBox[{"{", 
+                   RowBox[{"1", ",", 
+                    RowBox[{"Length", "@", "img"}]}], "}"}]}], ";"}]}], 
+               "\[IndentingNewLine]", "]"}], ";", "\[IndentingNewLine]", 
+              "\[IndentingNewLine]", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"xMin", ",", "yMin"}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{"xMax", ",", "yMax"}], "}"}]}], "}"}], "=", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"1", ",", "1"}], "}"}], ",", 
+                 RowBox[{"ImageDimensions", "@", 
+                  RowBox[{"ImageRotate", "[", 
+                   RowBox[{
+                    RowBox[{"First", "@", "img"}], ",", 
+                    RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                    RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                   "]"}]}]}], "}"}]}], ";", "\[IndentingNewLine]", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"zMin", ",", "zMax"}], "}"}], "=", 
+               RowBox[{"{", 
+                RowBox[{"1", ",", 
+                 RowBox[{"Length", "@", "img"}]}], "}"}]}], ";", 
+              "\[IndentingNewLine]", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"dimX", ",", "dimY"}], "}"}], "=", 
+               RowBox[{"ImageDimensions", "[", 
+                RowBox[{"ImageRotate", "[", 
+                 RowBox[{
+                  RowBox[{"First", "@", "img"}], ",", 
+                  RowBox[{"0", " ", "Degree"}], ",", "All", ",", 
+                  RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                 "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+              "\[IndentingNewLine]", 
+              RowBox[{"Column", "[", "\[IndentingNewLine]", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"Grid", "[", "\[IndentingNewLine]", 
+                  RowBox[{
+                   RowBox[{"{", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"{", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"zMax", ">", "1"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"Labeled", "[", 
+                    RowBox[{
+                    RowBox[{"Manipulator", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", "cur", "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "@", "zMinCur"}], ",", 
+                    RowBox[{"Dynamic", "@", "zMaxCur"}], ",", "1"}], "}"}], 
+                    ",", 
+                    RowBox[{"Appearance", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<Open\>\"", ",", "\"\<Labeled\>\""}], "}"}]}],
+                     ",", 
+                    RowBox[{"AppearanceElements", "->", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    "\"\<InputField\>\"", ",", "\"\<StepLeftButton\>\"", ",", 
+                    "\"\<PlayPauseButton\>\"", ",", 
+                    "\"\<StepRightButton\>\""}], "}"}]}]}], "]"}], ",", 
+                    "\"\<image\>\"", ",", "Left"}], "]"}], ",", 
+                    "\[IndentingNewLine]", "\"\<\>\""}], "]"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"TabView", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<preview\>\"", "->", "\[IndentingNewLine]", 
+                    RowBox[{"LocatorPane", "[", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "yMinCur"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMaxCur", ",", "yMaxCur"}], "}"}]}], "}"}], ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "yMinCur"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMaxCur", ",", "yMaxCur"}], "}"}]}], "}"}], "=", 
+                    RowBox[{"restrictLocation", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"First", "[", "#", "]"}], ",", 
+                    RowBox[{"Last", "[", "#", "]"}]}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "yMinCur"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMaxCur", ",", "yMaxCur"}], "}"}]}], "}"}]}], 
+                    "]"}]}], ")"}], "&"}]}], "]"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"Dynamic", "[", "\[IndentingNewLine]", 
+                    RowBox[{"Show", "[", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"If", "[", 
+                    RowBox[{"autoAdjust", ",", 
+                    RowBox[{"ImageAdjust", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", 
+                    RowBox[{"2", "^", "16"}]}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", 
+                    RowBox[{"Quantile", "[", 
+                    RowBox[{
+                    RowBox[{"Flatten", "@", 
+                    RowBox[{"ImageData", "[", 
+                    RowBox[{"#", ",", "\"\<Bit16\>\""}], "]"}]}], ",", 
+                    "amount"}], "]"}]}], "}"}]}], "]"}], ",", "#"}], "]"}], 
+                    "&"}], "@", 
+                    RowBox[{"If", "[", "\[IndentingNewLine]", 
+                    RowBox[{"reflect", ",", "\[IndentingNewLine]", 
+                    RowBox[{"curImage", "=", 
+                    RowBox[{"ImageRotate", "[", 
+                    RowBox[{
+                    RowBox[{"ImageReflect", "[", 
+                    RowBox[{
+                    RowBox[{"img", "[", 
+                    RowBox[{"[", "cur", "]"}], "]"}], ",", 
+                    RowBox[{"Top", "\[Rule]", "Bottom"}]}], "]"}], ",", 
+                    RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                    RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                    "]"}]}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"curImage", "=", 
+                    RowBox[{"ImageRotate", "[", 
+                    RowBox[{
+                    RowBox[{"img", "[", 
+                    RowBox[{"[", "cur", "]"}], "]"}], ",", 
+                    RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                    RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                    "]"}]}]}], "\[IndentingNewLine]", "]"}]}], ",", 
+                    "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                    RowBox[{"Graphics", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"EdgeForm", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Thickness", "[", "Large", "]"}], ",", "Orange"}],
+                     "}"}], "]"}], ",", 
+                    RowBox[{"FaceForm", "[", "None", "]"}], ",", 
+                    RowBox[{"Rectangle", "@@", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "yMinCur"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMaxCur", ",", "yMaxCur"}], "}"}]}], "}"}]}]}], 
+                    "}"}], "]"}], ",", 
+                    RowBox[{"ImageSize", "->", 
+                    RowBox[{"{", 
+                    RowBox[{"512", ",", "512"}], "}"}]}]}], "]"}], "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"1", ",", "1"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMax", ",", "yMax"}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"1", ",", "1"}], "}"}]}], "}"}], ",", 
+                    RowBox[{"LocatorAutoCreate", "\[Rule]", "False"}], ",", 
+                    RowBox[{"Appearance", "\[Rule]", 
+                    RowBox[{"Style", "[", 
+                    RowBox[{"\"\<+\>\"", ",", "Orange", ",", "40"}], 
+                    "]"}]}]}], "]"}]}], "}"}], "]"}]}], "\[IndentingNewLine]",
+                     "}"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Labeled", "[", 
+                    RowBox[{
+                    RowBox[{"Manipulator", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", "rotation", "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"-", "180"}], ",", "180", ",", "1"}], "}"}], ",", 
+                    RowBox[{"Appearance", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<Open\>\"", ",", "\"\<Labeled\>\""}], "}"}]}],
+                     ",", 
+                    RowBox[{"AppearanceElements", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    "\"\<InputField\>\"", ",", "\"\<StepLeftButton\>\"", ",", 
+                    "\"\<StepRightButton\>\""}], "}"}]}]}], "]"}], ",", 
+                    "\"\<degree\>\"", ",", "Left"}], "]"}], ",", 
+                    "SpanFromAbove"}], "}"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Labeled", "[", 
+                    RowBox[{
+                    RowBox[{"Checkbox", "[", 
+                    RowBox[{"Dynamic", "[", "reflect", "]"}], "]"}], ",", 
+                    "\"\<reflect (horizontally)\>\"", ",", "Left"}], "]"}], 
+                    ",", "SpanFromAbove"}], "}"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"{", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"Row", "[", "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<X \>\"", ",", "\[IndentingNewLine]", 
+                    RowBox[{"InputField", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"xMinCur", ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"xMinCur", "=", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], ",", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMin", ",", "xMax"}], "}"}]}], "]"}], ",", 
+                    "xMinCur"}], "]"}]}], ")"}], "&"}]}], "]"}], ",", 
+                    "Number", ",", 
+                    RowBox[{"ImageSize", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"32", ",", "Automatic"}], "}"}]}], ",", 
+                    RowBox[{"FieldSize", "\[Rule]", "Full"}]}], "]"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"Labeled", "[", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"IntervalSlider", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "xMaxCur"}], "}"}], ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"xMinCur", ",", "xMaxCur"}], "}"}], "=", "#"}], 
+                    ")"}], "&"}]}], "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMin", ",", "xMax", ",", "1"}], "}"}], ",", 
+                    RowBox[{"Method", "\[Rule]", "\"\<Stop\>\""}], ",", 
+                    RowBox[{"Appearance", "\[Rule]", "\"\<Markers\>\""}]}], 
+                    "]"}], ",", 
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<width \>\"", ",", 
+                    RowBox[{"Min", "[", 
+                    RowBox[{
+                    RowBox[{"xMaxCur", "-", "xMinCur", "+", "2"}], ",", 
+                    "dimX"}], "]"}]}], "}"}], "]"}], "]"}], ",", "Bottom"}], 
+                    "]"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"InputField", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"xMaxCur", ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"xMaxCur", "=", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], ",", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"xMin", ",", "xMax"}], "}"}]}], "]"}], ",", 
+                    "xMaxCur"}], "]"}]}], ")"}], "&"}]}], "]"}], ",", 
+                    "Number", ",", 
+                    RowBox[{"ImageSize", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"32", ",", "Automatic"}], "}"}]}], ",", 
+                    RowBox[{"FieldSize", "\[Rule]", "Full"}]}], "]"}]}], 
+                    "}"}], "]"}], ",", "SpanFromAbove"}], "}"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"{", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"Row", "[", "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<Y \>\"", ",", "\[IndentingNewLine]", 
+                    RowBox[{"InputField", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"yMinCur", ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"yMinCur", "=", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], ",", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"yMin", ",", "yMax"}], "}"}]}], "]"}], ",", 
+                    "yMinCur"}], "]"}]}], ")"}], "&"}]}], "]"}], ",", 
+                    "Number", ",", 
+                    RowBox[{"ImageSize", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"32", ",", "Automatic"}], "}"}]}], ",", 
+                    RowBox[{"FieldSize", "\[Rule]", "Full"}]}], "]"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"Labeled", "[", 
+                    RowBox[{
+                    RowBox[{"IntervalSlider", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"yMinCur", ",", "yMaxCur"}], "}"}], ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"yMinCur", ",", "yMaxCur"}], "}"}], "=", "#"}], 
+                    ")"}], "&"}]}], "]"}], ",", 
+                    RowBox[{"Dynamic", "@", 
+                    RowBox[{"{", 
+                    RowBox[{"yMin", ",", "yMax", ",", "1"}], "}"}]}], ",", 
+                    RowBox[{"Method", "\[Rule]", "\"\<Stop\>\""}], ",", 
+                    RowBox[{"Appearance", "\[Rule]", "\"\<Markers\>\""}]}], 
+                    "]"}], ",", 
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", " ", 
+                    RowBox[{"\"\<height \>\"", ",", 
+                    RowBox[{"Min", "[", 
+                    RowBox[{
+                    RowBox[{"yMaxCur", "-", "yMinCur", "+", "2"}], ",", 
+                    "dimY"}], "]"}]}], "}"}], "]"}], "]"}], ",", "Bottom"}], 
+                    "]"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"InputField", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"yMaxCur", ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"yMaxCur", "=", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], ",", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"yMin", ",", "yMax"}], "}"}]}], "]"}], ",", 
+                    "yMaxCur"}], "]"}]}], ")"}], "&"}]}], "]"}], ",", 
+                    "Number", ",", 
+                    RowBox[{"ImageSize", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"32", ",", "Automatic"}], "}"}]}], ",", 
+                    RowBox[{"FieldSize", "\[Rule]", "Full"}]}], "]"}]}], 
+                    "}"}], "]"}], ",", "SpanFromAbove"}], "}"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"{", "\[IndentingNewLine]", 
+                    RowBox[{
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"zMax", ">", "1"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"Row", "[", "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<Z \>\"", ",", "\[IndentingNewLine]", 
+                    RowBox[{"InputField", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"zMinCur", ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"zMinCur", "=", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], ",", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"zMin", ",", "zMax"}], "}"}]}], "]"}], ",", 
+                    "zMinCur"}], "]"}]}], ";", 
+                    RowBox[{"cur", "=", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"cur", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"zMinCur", ",", "zMaxCur"}], "}"}]}], "]"}]}]}], 
+                    ")"}], "&"}]}], "]"}], ",", "Number", ",", 
+                    RowBox[{"ImageSize", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"32", ",", "Automatic"}], "}"}]}], ",", 
+                    RowBox[{"FieldSize", "\[Rule]", "Full"}]}], "]"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"Labeled", "[", 
+                    RowBox[{
+                    RowBox[{"IntervalSlider", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"zMinCur", ",", "zMaxCur"}], "}"}], ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"zMinCur", ",", "zMaxCur"}], "}"}], "=", "#"}], 
+                    ";", 
+                    RowBox[{"cur", "=", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"cur", ",", "#"}], "]"}]}]}], ")"}], "&"}]}], 
+                    "]"}], ",", 
+                    RowBox[{"Dynamic", "@", 
+                    RowBox[{"{", 
+                    RowBox[{"zMin", ",", "zMax", ",", "1"}], "}"}]}], ",", 
+                    RowBox[{"Method", "\[Rule]", "\"\<Stop\>\""}], ",", 
+                    RowBox[{"Appearance", "\[Rule]", "\"\<Markers\>\""}]}], 
+                    "]"}], ",", 
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<depth \>\"", ",", 
+                    RowBox[{"Min", "[", 
+                    RowBox[{
+                    RowBox[{"zMaxCur", "-", "zMinCur", "+", "1"}], ",", 
+                    RowBox[{"Length", "@", "img"}]}], "]"}]}], "}"}], "]"}], 
+                    "]"}], ",", "Bottom"}], "]"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"InputField", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"zMaxCur", ",", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"zMaxCur", "=", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], ",", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"zMin", ",", "zMax"}], "}"}]}], "]"}], ",", 
+                    "zMaxCur"}], "]"}]}], ";", 
+                    RowBox[{"cur", "=", 
+                    RowBox[{"Clip", "[", 
+                    RowBox[{"cur", ",", 
+                    RowBox[{"{", 
+                    RowBox[{"zMinCur", ",", "zMaxCur"}], "}"}]}], "]"}]}]}], 
+                    ")"}], "&"}]}], "]"}], ",", "Number", ",", 
+                    RowBox[{"ImageSize", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"32", ",", "Automatic"}], "}"}]}], ",", 
+                    RowBox[{"FieldSize", "\[Rule]", "Full"}]}], "]"}]}], 
+                    "}"}], "]"}], ",", "\[IndentingNewLine]", "\"\<\>\""}], 
+                    "]"}], ",", "SpanFromAbove"}], "}"}], ",", 
+                    "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Button", "[", 
+                    RowBox[{"\"\<Determine automatically\>\"", ",", 
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    "xMinCur", ",", "yMinCur", ",", "xMaxCur", ",", 
+                    "yMaxCur"}], "}"}], "=", 
+                    RowBox[{
+                    RowBox[{"Flatten", "[", 
+                    RowBox[{"IntegerPart", "@", 
+                    RowBox[{
+                    RowBox[{"ComponentMeasurements", "[", 
+                    RowBox[{
+                    RowBox[{"SelectComponents", "[", 
+                    RowBox[{
+                    RowBox[{"Binarize", "[", 
+                    RowBox[{"curImage", ",", "0"}], "]"}], ",", 
+                    "\"\<Count\>\"", ",", 
+                    RowBox[{"-", "1"}]}], "]"}], ",", "\"\<BoundingBox\>\""}],
+                     "]"}], "[", 
+                    RowBox[{"[", 
+                    RowBox[{"1", ",", "2"}], "]"}], "]"}]}], "]"}], "-", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"-", "1"}], ",", 
+                    RowBox[{"-", "1"}], ",", "1", ",", "1"}], "}"}]}]}], ";", 
+                    RowBox[{"Print", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    "xMinCur", ",", "yMinCur", ",", "xMaxCur", ",", 
+                    "yMaxCur"}], "}"}], "]"}], ";"}], ")"}]}], "]"}], ",", 
+                    "SpanFromAbove"}], "}"}], ",", "\[IndentingNewLine]", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Tooltip", "[", 
+                    RowBox[{
+                    RowBox[{"Row", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"\"\<auto adjust\>\"", ",", 
+                    RowBox[{"Checkbox", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"autoAdjust", ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"autoAdjust", "=", "#"}], ")"}], "&"}], ",", 
+                    "\"\<\>\""}], 
+                    RowBox[{"(*", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"curImage", "=", 
+                    RowBox[{"ImageRotate", "[", 
+                    RowBox[{
+                    RowBox[{"If", "[", 
+                    RowBox[{"#", ",", 
+                    RowBox[{"ImageAdjust", "[", 
+                    RowBox[{
+                    RowBox[{"img", "[", 
+                    RowBox[{"[", "cur", "]"}], "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", 
+                    RowBox[{"2", "^", "16"}]}], "}"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"0", ",", 
+                    RowBox[{"Quantile", "[", 
+                    RowBox[{
+                    RowBox[{"Flatten", "@", 
+                    RowBox[{"ImageData", "[", 
+                    RowBox[{
+                    RowBox[{"img", "[", 
+                    RowBox[{"[", "cur", "]"}], "]"}], ",", "\"\<Bit16\>\""}], 
+                    "]"}]}], ",", "amount"}], "]"}]}], "}"}]}], "]"}], ",", 
+                    RowBox[{"img", "[", 
+                    RowBox[{"[", "cur", "]"}], "]"}]}], "]"}], ",", 
+                    RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                    RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                    "]"}]}], ")"}], "&"}], "*)"}], "}"}]}], "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"False", ",", "True"}], "}"}]}], "]"}], ",", 
+                    "\"\<saturate\>\"", ",", 
+                    RowBox[{"Labeled", "[", 
+                    RowBox[{
+                    RowBox[{"Slider", "[", 
+                    RowBox[{
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{"amount", ",", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"amount", "=", "#"}], ")"}], "&"}], ",", 
+                    RowBox[{"\"\<\>\"", 
+                    RowBox[{"(*", 
+                    RowBox[{"(", 
+                    RowBox[{"curImage", "=", 
+                    RowBox[{"ImageRotate", "[", 
+                    RowBox[{
+                    RowBox[{"img", "[", 
+                    RowBox[{"[", "cur", "]"}], "]"}], ",", 
+                    RowBox[{"rotation", " ", "Degree"}], ",", "All", ",", 
+                    RowBox[{"Resampling", "\[Rule]", "\"\<Gaussian\>\""}]}], 
+                    "]"}]}], ")"}], "*)"}], "&"}]}], "}"}]}], "]"}], ",", 
+                    RowBox[{"{", 
+                    RowBox[{"0.5", ",", "1", ",", "0.001"}], "}"}], ",", 
+                    RowBox[{"ImageSize", "\[Rule]", "Small"}], ",", 
+                    RowBox[{"Enabled", "\[Rule]", 
+                    RowBox[{"Dynamic", "[", "autoAdjust", "]"}]}]}], "]"}], 
+                    ",", 
+                    RowBox[{"Dynamic", "[", 
+                    RowBox[{
+                    RowBox[{"ToString", "[", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"1", "-", "amount"}], ")"}], "*", "100"}], "]"}], 
+                    "<>", "\"\<%\>\""}], "]"}], ",", "Right"}], "]"}]}], 
+                    "}"}], ",", "\"\<    \>\""}], "]"}], ",", 
+                    "\"\<for preview only\>\""}], "]"}], ",", 
+                    "SpanFromAbove"}], "}"}]}], "\[IndentingNewLine]", "}"}], 
+                   ",", 
+                   RowBox[{"Alignment", "\[Rule]", 
+                    RowBox[{"{", 
+                    RowBox[{"Left", ",", "Top"}], "}"}]}]}], 
+                  "\[IndentingNewLine]", "]"}], ",", "\[IndentingNewLine]", 
+                 RowBox[{"ChoiceButtons", "[", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"DialogReturn", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    "rotation", ",", "reflect", ",", "xMinCur", ",", 
+                    "xMaxCur", ",", "yMinCur", ",", "yMaxCur", ",", "zMinCur",
+                     ",", "zMaxCur"}], "}"}], "]"}], ",", 
+                    RowBox[{"DialogReturn", "[", "$Canceled", "]"}]}], "}"}], 
+                  "]"}]}], "\[IndentingNewLine]", "}"}], 
+               "\[IndentingNewLine]", "]"}]}]}], "\[IndentingNewLine]", "]"}],
+            ",", 
+           RowBox[{
+           "WindowTitle", "\[Rule]", "\"\<Image rotation & cropping\>\""}], 
+           ",", 
+           RowBox[{"NotebookEventActions", "\[Rule]", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"\"\<ReturnKeyDown\>\"", "\[RuleDelayed]", 
+               RowBox[{"(", "\"\<\>\"", ")"}]}], ",", 
+              RowBox[{"\"\<WindowClose\>\"", "\[RuleDelayed]", 
+               RowBox[{"DialogReturn", "[", "$Canceled", "]"}]}]}], " ", 
+             "}"}]}]}], "\[IndentingNewLine]", "]"}]}], "\[IndentingNewLine]",
+         "]"}]}], ";"}], "\[IndentingNewLine]", ")"}]}]}], 
+  "\[IndentingNewLine]", "]"}]], "Input",
+ CellChangeTimes->{{3.662116136691712*^9, 3.6621161825957117`*^9}, {
+   3.662116226570712*^9, 3.662116228410712*^9}, {3.662116285761712*^9, 
+   3.662116370070712*^9}, {3.662116404341712*^9, 3.6621165262437115`*^9}, {
+   3.662116571650712*^9, 3.662116621744712*^9}, {3.6621166703927116`*^9, 
+   3.662116671768712*^9}, {3.662116723165712*^9, 3.662116723749712*^9}, {
+   3.662116958330712*^9, 3.662116997488712*^9}, {3.662117036311712*^9, 
+   3.6621170431027117`*^9}, {3.662117099758712*^9, 3.6621171164837117`*^9}, {
+   3.662117186162712*^9, 3.6621172077937117`*^9}, {3.662117268959712*^9, 
+   3.6621172707677116`*^9}, {3.662117414908712*^9, 3.6621174512927117`*^9}, {
+   3.6636487637617917`*^9, 3.6636488316991296`*^9}, {3.664528269710962*^9, 
+   3.6645283208079615`*^9}, 3.664528351735962*^9, {3.6645284045249615`*^9, 
+   3.664528435660962*^9}, 3.664528478254962*^9, {3.664528512026962*^9, 
+   3.664528548387962*^9}, {3.664528594936962*^9, 3.664528729893962*^9}, 
+   3.6645287765279617`*^9, 3.664528818353962*^9, {3.664529094627962*^9, 
+   3.6645291614889617`*^9}, {3.664529211559962*^9, 3.6645292720419617`*^9}, {
+   3.6645293165819616`*^9, 3.664529318212962*^9}, {3.6645294778339615`*^9, 
+   3.664529499457962*^9}, {3.664529630313962*^9, 3.6645296326219616`*^9}, {
+   3.664529688427962*^9, 3.6645297059329615`*^9}, {3.664529763026962*^9, 
+   3.664529781151962*^9}, {3.6645320584449615`*^9, 3.664532069788962*^9}, 
+   3.664532116620962*^9, {3.672460186185113*^9, 3.672460187638113*^9}, {
+   3.672460753020113*^9, 3.6724608795191126`*^9}, {3.672460956831113*^9, 
+   3.6724609579971128`*^9}, {3.6724610310831127`*^9, 3.672461131532113*^9}, {
+   3.672461231211113*^9, 3.672461234966113*^9}, {3.672461320338113*^9, 
+   3.6724613231421127`*^9}, {3.6724616252551126`*^9, 
+   3.672461642737113*^9}},ExpressionUUID->"fed67de8-c5b5-43ad-9c4d-\
+fde36d020aa0"],
+
+Cell[BoxData[
+ DynamicModuleBox[{$CellContext`settings$$ = {0, 0, 0, 0, 0, 0, 
+  0}, $CellContext`inputDirectory$$, $CellContext`outputDirectory$$, \
+$CellContext`files$$, $CellContext`testData$$}, 
+  ButtonBox["\<\"RUN\"\>",
+   Appearance->Automatic,
+   ButtonFunction:>($CellContext`inputDirectory$$ = 
+     SystemDialogInput["Directory", ""]; If[
+      DirectoryQ[
+       ToString[$CellContext`inputDirectory$$]], \
+$CellContext`outputDirectory$$ = 
+       FileNameJoin[{$CellContext`inputDirectory$$, "ZIPCompressedTIFF"}]; 
+      Quiet[
+        CreateDirectory[$CellContext`outputDirectory$$]]; 
+      Print["output directory ", $CellContext`outputDirectory$$]; \
+$CellContext`files$$ = 
+       FileNames[
+        "*.tif", {$CellContext`inputDirectory$$}]; $CellContext`testData$$ = 
+       Flatten[{
+          Import[
+           
+           First[$CellContext`files$$]]}]; $CellContext`settings$$ = \
+$CellContext`adjustRotationCropping[$CellContext`testData$$, {0, 0, 0, 0, 0, 
+         0, 0}]; If[$CellContext`settings$$ =!= $Canceled, 
+        Print["settings for rotation and cropping ", 
+          
+          Grid[{{"Rot", "Ref", "MinX", "MaxX", "MinY", "MaxY", "MinZ", 
+             "MaxZ"}, $CellContext`settings$$}, Frame -> All]]; If[
+          ChoiceDialog[
+           Column[{"Use settings for processing?", 
+             
+             Grid[{{"Rot", "Ref", "MinX", "MaxX", "MinY", "MaxY", "MinZ", 
+                "MaxZ"}, $CellContext`settings$$}, Frame -> All]}]], 
+          Print["start processing...", $CellContext`inputDirectory$$]; 
+          Print[$CellContext`files$$]; 
+          DistributeDefinitions[$CellContext`files$$, \
+$CellContext`outputDirectory$$, $CellContext`settings$$, \
+$CellContext`inputDirectory$$, $CellContext`ippRotateCropData]; 
+          SetSharedVariable[$CellContext`outputDirectory$$, \
+$CellContext`settings$$, $CellContext`inputDirectory$$, $CellContext`files$$]; 
+          ParallelMap[Export[
+             
+             FileNameJoin[{$CellContext`outputDirectory$$, FileBaseName[#] <> 
+               ".TIF"}], 
+             
+             Block[{TrackingNucleiAnalysis`data = $Failed}, 
+              TrackingNucleiAnalysis`data = Import[#]; 
+              While[TrackingNucleiAnalysis`data === $Failed, Pause[1]; 
+                TrackingNucleiAnalysis`data = Import[#]; 
+                Null]; $CellContext`ippRotateCropData[
+                
+                Flatten[{
+                 TrackingNucleiAnalysis`data}], $CellContext`settings$$]], 
+             "ImageEncoding" -> "ZIP"]& , $CellContext`files$$]; 
+          Print["processing done."]; Null]]]),
+   Evaluator->Automatic,
+   ImageSize->200,
+   Method->"Queued"],
+  DynamicModuleValues:>{},
+  Initialization:>($CellContext`restrictLocation[{
+       Pattern[TrackingNucleiAnalysis`p1, 
+        Blank[]], 
+       Pattern[$CellContext`q1, 
+        Blank[]]}, {
+       Pattern[$CellContext`p, 
+        Blank[]], 
+       Pattern[$CellContext`q, 
+        Blank[]]}] := Block[{}, {{
+        Min[
+         Part[$CellContext`q, 1], 
+         Part[TrackingNucleiAnalysis`p1, 1]], 
+        Min[
+         Part[$CellContext`q, 2], 
+         Part[TrackingNucleiAnalysis`p1, 2]]}, {
+        Max[
+         Part[$CellContext`p, 1], 
+         Part[$CellContext`q1, 1]], 
+        Max[
+         Part[$CellContext`p, 2], 
+         Part[$CellContext`q1, 2]]}}]; $CellContext`ippRotateCropData[
+      Pattern[TrackingNucleiAnalysis`data, 
+       Blank[List]], 
+      Pattern[$CellContext`preset, 
+       Blank[List]]] := 
+    Block[{$CellContext`rotation, $CellContext`reflect, $CellContext`xMin, \
+$CellContext`xMax, $CellContext`yMin, $CellContext`yMax, $CellContext`zMin, \
+$CellContext`zMax}, {$CellContext`xMax, $CellContext`yMax} = ImageDimensions[
+         First[
+         TrackingNucleiAnalysis`data]]; {$CellContext`zMin, \
+$CellContext`zMax} = {1, 
+         Length[TrackingNucleiAnalysis`data]}; $CellContext`rotation = 
+       Part[$CellContext`preset, 1]; $CellContext`reflect = 
+       Part[$CellContext`preset, 2]; $CellContext`xMin = 
+       Part[$CellContext`preset, 3]; $CellContext`xMax = 
+       If[Part[$CellContext`preset, 4] == 0, $CellContext`xMax, 
+         Part[$CellContext`preset, 4]]; $CellContext`yMin = 
+       Part[$CellContext`preset, 5]; $CellContext`yMax = 
+       If[Part[$CellContext`preset, 6] == 0, $CellContext`yMax, 
+         Part[$CellContext`preset, 6]]; $CellContext`zMin = 
+       If[Part[$CellContext`preset, 7] == 0, $CellContext`zMin, 
+         Part[$CellContext`preset, 7]]; $CellContext`zMax = 
+       If[Part[$CellContext`preset, 8] == 0, $CellContext`zMax, 
+         Part[$CellContext`preset, 8]]; Map[ImageTrim[
+         ImageRotate[
+          If[$CellContext`reflect, 
+           ImageReflect[#, Top -> Bottom], #], $CellContext`rotation Degree, 
+          All, Resampling -> 
+          "Gaussian"], {{$CellContext`xMin, $CellContext`yMin}, \
+{$CellContext`xMax, $CellContext`yMax}}]& , 
+        Part[TrackingNucleiAnalysis`data, 
+         Span[$CellContext`zMin, $CellContext`zMax]]]]; \
+$CellContext`adjustRotationCropping[
+      Pattern[$CellContext`stack, 
+       Blank[List]], 
+      Pattern[$CellContext`preset, 
+       Blank[List]]] := Block[{$CellContext`img = $CellContext`stack}, 
+      DialogInput[
+       DynamicModule[{$CellContext`cur = 
+         Ceiling[Length[$CellContext`img]/2], $CellContext`rotation = 
+         0, $CellContext`xMinCur = 1, $CellContext`xMaxCur = 
+         1, $CellContext`yMinCur = 1, $CellContext`yMaxCur = 
+         1, $CellContext`zMinCur = 1, $CellContext`zMaxCur = 
+         1, $CellContext`xMin, $CellContext`yMin, $CellContext`xMax, \
+$CellContext`yMax, $CellContext`zMin, $CellContext`zMax, $CellContext`mp = {1,
+           1}, $CellContext`dimX, $CellContext`dimY, $CellContext`dx, \
+$CellContext`dy, $CellContext`trimImage, $CellContext`magImage, \
+$CellContext`trimX, $CellContext`trimY, $CellContext`autoAdjust = 
+         True, $CellContext`amount = 
+         0.99, $CellContext`zoom, $CellContext`curImage, $CellContext`reflect = 
+         False}, {$CellContext`xMaxCur, $CellContext`yMaxCur} = 
+         ImageDimensions[
+           ImageRotate[
+            First[$CellContext`img], $CellContext`rotation Degree, All, 
+            Resampling -> "Gaussian"]]; $CellContext`zMaxCur = 
+         Length[$CellContext`img]; 
+        If[Length[$CellContext`preset] == 
+          8, $CellContext`rotation = 
+           Part[$CellContext`preset, 1]; $CellContext`reflect = 
+           Part[$CellContext`preset, 2]; $CellContext`xMinCur = 
+           If[Part[$CellContext`preset, 3] == 0, $CellContext`xMinCur, 
+             Part[$CellContext`preset, 3]]; $CellContext`xMaxCur = 
+           If[Part[$CellContext`preset, 4] == 0, $CellContext`xMaxCur, 
+             Part[$CellContext`preset, 4]]; $CellContext`yMinCur = 
+           If[Part[$CellContext`preset, 5] == 0, $CellContext`yMinCur, 
+             Part[$CellContext`preset, 5]]; $CellContext`yMaxCur = 
+           If[Part[$CellContext`preset, 6] == 0, $CellContext`yMaxCur, 
+             Part[$CellContext`preset, 6]]; $CellContext`zMinCur = 
+           If[Part[$CellContext`preset, 7] == 0, $CellContext`zMinCur, 
+             Part[$CellContext`preset, 7]]; $CellContext`zMaxCur = 
+           If[Part[$CellContext`preset, 8] == 0, $CellContext`zMaxCur, 
+             Part[$CellContext`preset, 8]]; 
+          Null, {{$CellContext`xMinCur, $CellContext`yMinCur}, \
+{$CellContext`xMaxCur, $CellContext`yMaxCur}} = {{1, 1}, 
+             ImageDimensions[
+              ImageRotate[
+               First[$CellContext`img], $CellContext`rotation Degree, All, 
+               Resampling -> 
+               "Gaussian"]]}; {$CellContext`zMinCur, $CellContext`zMaxCur} = {
+            1, 
+             Length[$CellContext`img]}; 
+          Null]; {{$CellContext`xMin, $CellContext`yMin}, {$CellContext`xMax, \
+$CellContext`yMax}} = {{1, 1}, 
+           ImageDimensions[
+            ImageRotate[
+             First[$CellContext`img], $CellContext`rotation Degree, All, 
+             Resampling -> 
+             "Gaussian"]]}; {$CellContext`zMin, $CellContext`zMax} = {1, 
+           Length[$CellContext`img]}; {$CellContext`dimX, $CellContext`dimY} = 
+         ImageDimensions[
+           ImageRotate[
+            First[$CellContext`img], 0 Degree, All, Resampling -> 
+            "Gaussian"]]; Column[{
+           Grid[{{
+              If[$CellContext`zMax > 1, 
+               Labeled[
+                Manipulator[
+                 Dynamic[$CellContext`cur], {
+                  Dynamic[$CellContext`zMinCur], 
+                  Dynamic[$CellContext`zMaxCur], 1}, 
+                 Appearance -> {"Open", "Labeled"}, 
+                 AppearanceElements -> {
+                  "InputField", "StepLeftButton", "PlayPauseButton", 
+                   "StepRightButton"}], "image", Left], ""], 
+              TabView[{"preview" -> LocatorPane[
+                  
+                  Dynamic[{{$CellContext`xMinCur, $CellContext`yMinCur}, \
+{$CellContext`xMaxCur, $CellContext`yMaxCur}}, ({{$CellContext`xMinCur, \
+$CellContext`yMinCur}, {$CellContext`xMaxCur, $CellContext`yMaxCur}} = \
+$CellContext`restrictLocation[{
+                    First[#], 
+                    
+                    Last[#]}, {{$CellContext`xMinCur, $CellContext`yMinCur}, \
+{$CellContext`xMaxCur, $CellContext`yMaxCur}}])& ], 
+                  Dynamic[
+                   Show[
+                    (If[$CellContext`autoAdjust, 
+                    ImageAdjust[#, {0, 2^16}, {0, 
+                    Quantile[
+                    Flatten[
+                    ImageData[#, "Bit16"]], $CellContext`amount]}], #]& )[
+                    
+                    If[$CellContext`reflect, $CellContext`curImage = 
+                    ImageRotate[
+                    ImageReflect[
+                    Part[$CellContext`img, $CellContext`cur], Top -> 
+                    Bottom], $CellContext`rotation Degree, All, Resampling -> 
+                    "Gaussian"], $CellContext`curImage = ImageRotate[
+                    
+                    Part[$CellContext`img, $CellContext`cur], \
+$CellContext`rotation Degree, All, Resampling -> "Gaussian"]]], 
+                    Graphics[{
+                    EdgeForm[{
+                    Thickness[Large], Orange}], 
+                    FaceForm[None], 
+                    Apply[
+                    Rectangle, {{$CellContext`xMinCur, $CellContext`yMinCur}, \
+{$CellContext`xMaxCur, $CellContext`yMaxCur}}]}], 
+                    ImageSize -> {512, 512}]], {{1, 
+                   1}, {$CellContext`xMax, $CellContext`yMax}, {1, 1}}, 
+                  LocatorAutoCreate -> False, Appearance -> 
+                  Style["+", Orange, 40]]}]}, {
+              Labeled[
+               Manipulator[
+                Dynamic[$CellContext`rotation], {-180, 180, 1}, 
+                Appearance -> {"Open", "Labeled"}, 
+                AppearanceElements -> {
+                 "InputField", "StepLeftButton", "StepRightButton"}], 
+               "degree", Left], SpanFromAbove}, {
+              Labeled[
+               Checkbox[
+                Dynamic[$CellContext`reflect]], "reflect (horizontally)", 
+               Left], SpanFromAbove}, {
+              Row[{"X ", 
+                InputField[
+                 Dynamic[$CellContext`xMinCur, ($CellContext`xMinCur = If[
+                    NumberQ[#], 
+                    
+                    Clip[#, {$CellContext`xMin, $CellContext`xMax}], \
+$CellContext`xMinCur])& ], Number, ImageSize -> {32, Automatic}, FieldSize -> 
+                 Full], 
+                Labeled[
+                 IntervalSlider[
+                  
+                  Dynamic[{$CellContext`xMinCur, $CellContext`xMaxCur}, \
+({$CellContext`xMinCur, $CellContext`xMaxCur} = #)& ], {$CellContext`xMin, \
+$CellContext`xMax, 1}, Method -> "Stop", Appearance -> "Markers"], 
+                 Dynamic[
+                  Row[{"width ", 
+                    
+                    Min[$CellContext`xMaxCur - $CellContext`xMinCur + 
+                    2, $CellContext`dimX]}]], Bottom], 
+                InputField[
+                 Dynamic[$CellContext`xMaxCur, ($CellContext`xMaxCur = If[
+                    NumberQ[#], 
+                    
+                    Clip[#, {$CellContext`xMin, $CellContext`xMax}], \
+$CellContext`xMaxCur])& ], Number, ImageSize -> {32, Automatic}, FieldSize -> 
+                 Full]}], SpanFromAbove}, {
+              Row[{"Y ", 
+                InputField[
+                 Dynamic[$CellContext`yMinCur, ($CellContext`yMinCur = If[
+                    NumberQ[#], 
+                    
+                    Clip[#, {$CellContext`yMin, $CellContext`yMax}], \
+$CellContext`yMinCur])& ], Number, ImageSize -> {32, Automatic}, FieldSize -> 
+                 Full], 
+                Labeled[
+                 IntervalSlider[
+                  
+                  Dynamic[{$CellContext`yMinCur, $CellContext`yMaxCur}, \
+({$CellContext`yMinCur, $CellContext`yMaxCur} = #)& ], 
+                  Dynamic[{$CellContext`yMin, $CellContext`yMax, 1}], Method -> 
+                  "Stop", Appearance -> "Markers"], 
+                 Dynamic[
+                  Row[{"height ", 
+                    
+                    Min[$CellContext`yMaxCur - $CellContext`yMinCur + 
+                    2, $CellContext`dimY]}]], Bottom], 
+                InputField[
+                 Dynamic[$CellContext`yMaxCur, ($CellContext`yMaxCur = If[
+                    NumberQ[#], 
+                    
+                    Clip[#, {$CellContext`yMin, $CellContext`yMax}], \
+$CellContext`yMaxCur])& ], Number, ImageSize -> {32, Automatic}, FieldSize -> 
+                 Full]}], SpanFromAbove}, {
+              If[$CellContext`zMax > 1, 
+               Row[{"Z ", 
+                 InputField[
+                  Dynamic[$CellContext`zMinCur, ($CellContext`zMinCur = If[
+                    NumberQ[#], 
+                    
+                    Clip[#, {$CellContext`zMin, $CellContext`zMax}], \
+$CellContext`zMinCur]; $CellContext`cur = 
+                    Clip[$CellContext`cur, {$CellContext`zMinCur, \
+$CellContext`zMaxCur}])& ], Number, ImageSize -> {32, Automatic}, FieldSize -> 
+                  Full], 
+                 Labeled[
+                  IntervalSlider[
+                   
+                   Dynamic[{$CellContext`zMinCur, $CellContext`zMaxCur}, \
+({$CellContext`zMinCur, $CellContext`zMaxCur} = #; $CellContext`cur = 
+                    Clip[$CellContext`cur, #])& ], 
+                   Dynamic[{$CellContext`zMin, $CellContext`zMax, 1}], Method -> 
+                   "Stop", Appearance -> "Markers"], 
+                  Dynamic[
+                   Row[{"depth ", 
+                    Min[$CellContext`zMaxCur - $CellContext`zMinCur + 1, 
+                    Length[$CellContext`img]]}]], Bottom], 
+                 InputField[
+                  Dynamic[$CellContext`zMaxCur, ($CellContext`zMaxCur = If[
+                    NumberQ[#], 
+                    
+                    Clip[#, {$CellContext`zMin, $CellContext`zMax}], \
+$CellContext`zMaxCur]; $CellContext`cur = 
+                    Clip[$CellContext`cur, {$CellContext`zMinCur, \
+$CellContext`zMaxCur}])& ], Number, ImageSize -> {32, Automatic}, FieldSize -> 
+                  Full]}], ""], SpanFromAbove}, {
+              Button[
+              "Determine automatically", {$CellContext`xMinCur, \
+$CellContext`yMinCur, $CellContext`xMaxCur, $CellContext`yMaxCur} = Flatten[
+                   IntegerPart[
+                    Part[
+                    ComponentMeasurements[
+                    SelectComponents[
+                    Binarize[$CellContext`curImage, 0], "Count", -1], 
+                    "BoundingBox"], 1, 2]]] - {-1, -1, 1, 1}; 
+               Print[{$CellContext`xMinCur, $CellContext`yMinCur, \
+$CellContext`xMaxCur, $CellContext`yMaxCur}]; Null], SpanFromAbove}, {
+              Tooltip[
+               Row[{"auto adjust", 
+                 Checkbox[
+                  
+                  Dynamic[$CellContext`autoAdjust, {($CellContext`autoAdjust = \
+#)& , ""}], {False, True}], "saturate", 
+                 Labeled[
+                  Slider[
+                   
+                   Dynamic[$CellContext`amount, {($CellContext`amount = #)& , 
+                    ""& }], {0.5, 1, 0.001}, ImageSize -> Small, Enabled -> 
+                   Dynamic[$CellContext`autoAdjust]], 
+                  Dynamic[ToString[(1 - $CellContext`amount) 100] <> "%"], 
+                  Right]}, "    "], "for preview only"], SpanFromAbove}}, 
+            Alignment -> {Left, Top}], 
+           ChoiceButtons[{
+             
+             DialogReturn[{$CellContext`rotation, $CellContext`reflect, \
+$CellContext`xMinCur, $CellContext`xMaxCur, $CellContext`yMinCur, \
+$CellContext`yMaxCur, $CellContext`zMinCur, $CellContext`zMaxCur}], 
+             DialogReturn[$Canceled]}]}]], WindowTitle -> 
+       "Image rotation & cropping", 
+       NotebookEventActions -> {
+        "ReturnKeyDown" :> "", "WindowClose" :> DialogReturn[$Canceled]}]]; 
+   Null)]], "Output",
+ CellChangeTimes->{
+  3.664528603832962*^9, 3.664528635796962*^9, {3.6645287173829618`*^9, 
+   3.664528731158962*^9}, 3.664528779689962*^9, 3.6645288481199617`*^9, 
+   3.664529095306962*^9, 3.664529129829962*^9, 3.6645291655999618`*^9, {
+   3.664529249158962*^9, 3.664529292401962*^9}, {3.6645293225209618`*^9, 
+   3.6645293233719616`*^9}, 3.664529515136962*^9, 3.664529634094962*^9, 
+   3.6645297114499617`*^9, 3.664529794880962*^9, 3.6645298553839617`*^9, 
+   3.664532119568962*^9, 3.664532161163962*^9, 3.672460960822113*^9, 
+   3.6724611434671125`*^9, 3.6724612366161127`*^9, 3.6724612915641127`*^9, 
+   3.672461323817113*^9, 3.6724613540121126`*^9, 3.6724614243611126`*^9, 
+   3.672461525930113*^9, 3.672461559176113*^9, {3.672461648315113*^9, 
+   3.6724617249881124`*^9}},ExpressionUUID->"a050e9a7-10be-4c96-9129-\
+8ac427b6241f"]
+}, {2}]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{944.25, 729.75},
+WindowMargins->{{0, Automatic}, {Automatic, 0}},
+FrontEndVersion->"13.3 for Microsoft Windows (64-bit) (June 3, 2023)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"39a282ca-c7df-4046-aba0-8c8a3f4af023"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 172, 3, 98, "Title",ExpressionUUID->"c26310d9-d0da-4982-8dc6-1c0d01c78d93"],
+Cell[755, 27, 231, 5, 53, "Subtitle",ExpressionUUID->"ed509a8f-b59c-405e-a2b2-996871e69f97"],
+Cell[989, 34, 665, 12, 163, "Subsubtitle",ExpressionUUID->"09295408-22e8-4bc5-b3ab-7cfc99eee6dc"],
+Cell[1657, 48, 159, 3, 28, "Input",ExpressionUUID->"8c6bf45c-532e-4f11-8452-2dc373dba226"],
+Cell[1819, 53, 201, 3, 32, "Item",ExpressionUUID->"0d0760ee-7d32-4983-ada0-aa85f012ed9f"],
+Cell[2023, 58, 218, 3, 32, "Item",ExpressionUUID->"c073ffba-5fa3-477b-bff5-00a2ee4ffd23"],
+Cell[2244, 63, 152, 2, 32, "Item",ExpressionUUID->"d8d38910-bdd5-40cd-b376-06cba852f424"],
+Cell[2399, 67, 203, 3, 32, "Item",ExpressionUUID->"33e1b332-de9e-45a4-ab5d-c29c9e0e3341"],
+Cell[2605, 72, 363, 7, 53, "Item",ExpressionUUID->"607a2218-c397-4376-9b3a-89c8b32857b7"],
+Cell[2971, 81, 128, 0, 32, "Item",ExpressionUUID->"eb05a67b-e8cb-40c7-b44d-2cb290d48538"],
+Cell[CellGroupData[{
+Cell[3124, 85, 179, 3, 32, "Item",ExpressionUUID->"3bf5a67d-0b23-4512-9210-619057f811b2"],
+Cell[CellGroupData[{
+Cell[3328, 92, 51553, 1099, 4172, "Input",ExpressionUUID->"fed67de8-c5b5-43ad-9c4d-fde36d020aa0"],
+Cell[54884, 1193, 17845, 365, 42, "Output",ExpressionUUID->"a050e9a7-10be-4c96-9129-8ac427b6241f"]
+}, {2}]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
